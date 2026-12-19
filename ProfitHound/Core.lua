@@ -5,7 +5,7 @@
 -- house is C_AuctionHouse, professions are C_TradeSkillUI, item calls live in C_Item.
 local ADDON, ns = ...
 
-ns.version = "1.0.0"
+ns.version = "1.1.0"
 ns.MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\Media\\"
 
 -- Everything that persists between sessions lives in ProfitHoundDB (account-wide).

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 – 2026-12-18
+- New icon: the Profit Hound himself, a sitting hound with a gold collar and a gold hammer and gold
+  coins tattooed on his shoulder and side, in the bronze ring, with the green locator marker in the
+  lower right corner. Shown on the minimap button, the window banner and the AddOns list.
+- `art/make_icon.py` draws the hound as SVG (rendered with `rsvg-convert`) and composites it with Pillow.
+
 ## 1.0.0 – 2026-12-18
 CraftProfit 0.4.2 and Gold Quests 1.4.1 combined into one addon.
 
