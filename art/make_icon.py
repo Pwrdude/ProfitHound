@@ -123,29 +123,33 @@ DOG_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" 
     <circle cx="464" cy="480" r="7"/><circle cx="496" cy="473" r="7"/>
   </g>
   <circle cx="420" cy="520" r="22" fill="url(#gold)" stroke-width="6"/>
-  <!-- small folded (rose) ears -->
-  <path d="M350 214 C326 190 296 182 276 196 C282 222 304 244 330 248 Z" fill="url(#furDark)"/>
-  <path d="M500 210 C526 186 560 178 580 192 C574 220 552 242 522 246 Z" fill="url(#furDark)"/>
-  <path d="M296 206 C306 224 318 236 334 242 M562 200 C552 220 540 232 526 238" fill="none" stroke-width="4" opacity="0.6"/>
-  <!-- broad blocky head and wide cheeks -->
-  <path d="M336 228 C356 192 398 180 428 180 C460 180 502 192 520 228 C552 266 570 326 556 368 C542 404 502 420 470 422 L380 422 C338 420 298 404 284 368 C270 326 302 266 336 228 Z" fill="url(#cheek)"/>
-  <path d="M300 380 C330 412 520 412 548 380" fill="none" stroke-width="5" opacity="0.45"/>
-  <!-- short, wide white muzzle -->
-  <path d="M278 352 C280 312 326 298 372 302 C426 300 452 326 450 362 C448 404 412 426 364 426 C310 426 276 396 278 352 Z" fill="#efeae2"/>
-  <!-- white blaze up the forehead -->
-  <path d="M398 300 C392 262 404 214 420 196 C432 214 438 262 428 302 Z" fill="#efeae2" stroke="none"/>
-  <!-- nose -->
-  <path d="M318 326 C320 306 384 304 390 324 C392 342 366 356 354 356 C340 356 316 344 318 326 Z" fill="#1b1f25"/>
-  <!-- grin -->
-  <path d="M294 380 C328 410 400 414 438 384" fill="none" stroke-width="7"/>
-  <path d="M346 400 C356 428 392 430 400 404 Z" fill="#e2687a" stroke-width="5"/>
-  <path d="M354 356 L354 378" fill="none" stroke-width="5"/>
+  <!-- small, high-set rose ears -->
+  <path d="M334 212 L280 172 C266 194 274 228 302 240 Z" fill="url(#furDark)"/>
+  <path d="M496 212 L550 172 C564 194 556 228 528 240 Z" fill="url(#furDark)"/>
+  <!-- flat-topped, very wide head with big cheeks -->
+  <path d="M310 206 C340 184 490 184 520 206 C570 232 600 300 590 362 C582 424 532 456 415 460 C298 456 248 424 240 362 C230 300 260 232 310 206 Z" fill="url(#cheek)"/>
+  <path d="M262 348 C268 396 296 424 334 440 M568 348 C562 396 534 424 496 440" fill="none" stroke-width="5" opacity="0.5"/>
+  <!-- square, blocky muzzle -->
+  <path d="M330 322 C330 304 362 296 415 296 C468 296 500 304 500 322 L502 394 C502 434 470 450 415 450 C360 450 328 434 328 394 Z" fill="#efeae2"/>
+  <path d="M398 298 C394 258 404 216 415 198 C426 216 436 258 432 298 Z" fill="#efeae2" stroke="none"/>
+  <!-- furrows between the eyes -->
+  <path d="M402 246 C406 258 406 270 403 280 M428 246 C424 258 424 270 427 280" fill="none" stroke-width="4" opacity="0.55"/>
+  <!-- big wide nose -->
+  <path d="M364 326 C366 302 464 302 466 326 C468 350 438 366 415 366 C392 366 362 350 364 326 Z" fill="#1b1f25"/>
+  <!-- jowls and the wide pitbull grin -->
+  <path d="M415 366 L415 388" fill="none" stroke-width="5"/>
+  <path d="M336 384 C366 420 398 416 415 392 C432 416 464 420 494 384" fill="none" stroke-width="7"/>
+  <path d="M330 396 C338 424 360 436 384 434 M500 396 C492 424 470 436 446 434" fill="none" stroke-width="5" opacity="0.7"/>
+  <path d="M394 404 C398 434 432 434 436 404 C424 411 406 411 394 404 Z" fill="#e2687a" stroke-width="5"/>
+  <!-- almond eyes -->
+  <path d="M332 284 C344 268 372 266 388 282 C374 296 346 298 332 284 Z" fill="#f3efe6" stroke-width="5"/>
+  <path d="M498 284 C486 268 458 266 442 282 C456 296 484 298 498 284 Z" fill="#f3efe6" stroke-width="5"/>
 </g>
-<ellipse cx="340" cy="318" rx="10" ry="5" fill="#ffffff" opacity="0.55"/>
-<!-- eyes, brows and forehead wrinkle -->
-<ellipse cx="378" cy="262" rx="15" ry="13" fill="#1b1f25"/><circle cx="373" cy="257" r="4.5" fill="#ffffff"/>
-<ellipse cx="470" cy="262" rx="15" ry="13" fill="#1b1f25"/><circle cx="465" cy="257" r="4.5" fill="#ffffff"/>
-<path d="M352 240 C366 230 390 232 402 242 M446 242 C460 232 484 230 498 240" fill="none" stroke="#1b1f25" stroke-width="7" stroke-linecap="round"/>
+<circle cx="362" cy="282" r="11" fill="#3a2a1a"/><circle cx="362" cy="282" r="6" fill="#0d0d0d"/><circle cx="358" cy="278" r="3.5" fill="#ffffff"/>
+<circle cx="468" cy="282" r="11" fill="#3a2a1a"/><circle cx="468" cy="282" r="6" fill="#0d0d0d"/><circle cx="464" cy="278" r="3.5" fill="#ffffff"/>
+<ellipse cx="396" cy="318" rx="13" ry="5" fill="#ffffff" opacity="0.5"/>
+<!-- heavy brows angled toward the middle -->
+<path d="M326 262 C346 248 374 250 394 270 M504 262 C484 248 456 250 436 270" fill="none" stroke="#1b1f25" stroke-width="10" stroke-linecap="round"/>
 </svg>"""
 with tempfile.TemporaryDirectory() as td:
     svg_path, png_path = os.path.join(td, "dog.svg"), os.path.join(td, "dog.png")

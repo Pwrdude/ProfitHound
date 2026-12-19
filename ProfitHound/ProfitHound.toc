@@ -2,7 +2,7 @@
 ## Title: Profit Hound
 ## Notes: CraftProfit and Gold Quests in one: most profitable crafts, vendor-to-AH flips, crafting cooldowns, and quests ranked by the gold they pay with TomTom waypoints.
 ## Author: Pwrdude
-## Version: 1.1.1
+## Version: 1.1.2
 ## SavedVariables: ProfitHoundDB
 ## OptionalDeps: TomTom, CraftProfit, GoldQuests
 ## IconTexture: Interface\AddOns\ProfitHound\Media\Icon

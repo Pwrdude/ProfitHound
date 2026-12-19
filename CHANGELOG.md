@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2 – 2026-12-18
+- A true pitbull face, looking at you: flat, extra-wide blocky head with big cheeks, square muzzle
+  with jowls, big wide nose, almond eyes under heavy brows, furrows between the eyes, small high-set
+  rose ears and the wide pitbull grin.
+
 ## 1.1.1 – 2026-12-18
 - The hound is now a pitbull: broad wedge-shaped head, folded rose ears, wide white muzzle with a
   grin, blue-gray coat with a white chest, stocky legs and a studded gold collar. Same gold hammer
