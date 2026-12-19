@@ -63,7 +63,7 @@ Prices are observations, not guarantees.
 ## Art
 
 The interface textures in `ProfitHound/Media` come from CraftProfit. `art/make_icon.py` draws the
-Profit Hound icon (a hound with a gold hammer and gold coins tattooed on him, and the green locator
+Profit Hound icon (a pitbull with a gold hammer and gold coins tattooed on him, and the green locator
 marker; needs Pillow and `rsvg-convert`), and `art/make_mockup.py winter|goldrush [quests]` draws the
 screenshots (needs Pillow).
 

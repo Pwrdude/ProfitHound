@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 – 2026-12-18
+- The hound is now a pitbull: broad wedge-shaped head, folded rose ears, wide white muzzle with a
+  grin, blue-gray coat with a white chest, stocky legs and a studded gold collar. Same gold hammer
+  and gold coin tattoos, same green locator marker in the lower right.
+
 ## 1.1.0 – 2026-12-18
 - New icon: the Profit Hound himself, a sitting hound with a gold collar and a gold hammer and gold
   coins tattooed on his shoulder and side, in the bronze ring, with the green locator marker in the

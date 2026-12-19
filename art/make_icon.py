@@ -57,86 +57,95 @@ paste_masked(img, radial((S, S), (36, 64, 92, 255), (8, 14, 26, 255), center=(C,
 d = ImageDraw.Draw(img)
 d.ellipse((C - R_RING + 8, C - R_RING + 8, C + R_RING - 8, C + R_RING - 8), outline=(200, 160, 90, 110), width=6)
 
-# 4-6. The Profit Hound: a sitting hound with a gold hammer and gold coins tattooed
+# 4-6. The Profit Hound: a sitting pitbull with a gold hammer and gold coins tattooed
 # on its shoulder and side, drawn as SVG and rendered with rsvg-convert.
 import subprocess, tempfile
 DOG_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
 <defs>
   <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#dfa463"/><stop offset="1" stop-color="#94592a"/></linearGradient>
+    <stop offset="0" stop-color="#9aa6b3"/><stop offset="1" stop-color="#4c5561"/></linearGradient>
   <linearGradient id="furDark" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#b9783d"/><stop offset="1" stop-color="#7a4520"/></linearGradient>
-  <linearGradient id="ear" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#7d4520"/><stop offset="1" stop-color="#4e2810"/></linearGradient>
+    <stop offset="0" stop-color="#76818e"/><stop offset="1" stop-color="#394049"/></linearGradient>
   <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="#fff0a8"/><stop offset="0.5" stop-color="#f3c548"/><stop offset="1" stop-color="#b9780f"/></linearGradient>
-  <clipPath id="skin">
-    <path d="M330 500 C300 600 300 720 330 820 L560 840 C640 860 740 840 760 760 C780 660 720 560 640 500 C580 450 480 420 400 440 C360 450 340 470 330 500 Z"/>
-    <ellipse cx="650" cy="735" rx="122" ry="106"/>
-  </clipPath>
+  <radialGradient id="cheek" cx="0.4" cy="0.35" r="0.7">
+    <stop offset="0" stop-color="#a9b4c0"/><stop offset="1" stop-color="#596370"/></radialGradient>
 </defs>
-<g stroke="#2a170a" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
-  <!-- tail -->
-  <path d="M745 690 C800 650 832 600 846 540 C850 522 832 516 824 534 C808 586 782 626 732 662 Z" fill="url(#furDark)"/>
-  <!-- far front leg and paw -->
-  <path d="M432 600 C446 586 478 586 488 600 L486 852 L434 852 Z" fill="url(#furDark)" stroke="none"/>
-  <path d="M434 700 L434 852 M487 680 L486 852" fill="none"/>
-  <ellipse cx="468" cy="866" rx="46" ry="20" fill="#a8693a"/>
-  <!-- body -->
-  <path d="M330 500 C300 600 300 720 330 820 L560 840 C640 860 740 840 760 760 C780 660 720 560 640 500 C580 450 480 420 400 440 C360 450 340 470 330 500 Z" fill="url(#fur)"/>
+<g stroke="#1b1f25" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+  <!-- short thin tail -->
+  <path d="M748 700 C800 690 838 660 858 612 C864 598 850 590 842 604 C824 640 792 664 740 676 Z" fill="url(#furDark)"/>
+  <!-- far front leg and paw (stocky) -->
+  <path d="M436 590 C452 574 494 574 506 590 L504 850 L438 850 Z" fill="url(#furDark)" stroke="none"/>
+  <path d="M438 700 L438 850 M505 680 L504 850" fill="none"/>
+  <ellipse cx="474" cy="866" rx="52" ry="21" fill="#e9e4dc"/>
+  <!-- muscular body with a deep chest -->
+  <path d="M322 480 C278 560 276 700 316 822 L560 846 C650 864 748 844 768 760 C788 656 730 556 640 504 C584 470 470 446 392 454 C360 458 338 466 322 480 Z" fill="url(#fur)"/>
   <!-- haunch -->
-  <ellipse cx="650" cy="735" rx="122" ry="106" fill="url(#fur)"/>
-  <ellipse cx="604" cy="852" rx="74" ry="26" fill="#b57843"/>
+  <ellipse cx="652" cy="738" rx="126" ry="110" fill="url(#fur)"/>
+  <ellipse cx="606" cy="854" rx="78" ry="26" fill="#e9e4dc"/>
 </g>
-<!-- light chest -->
-<ellipse cx="352" cy="620" rx="50" ry="135" fill="#f0cf9c" opacity="0.85" clip-path="url(#skin)"/>
-<!-- tattoos: gold ink with dark linework, on the skin -->
-<g stroke="#3d2405" stroke-width="7" stroke-linejoin="round" opacity="0.96">
-  <g transform="rotate(-38 532 650)">
-    <rect x="519" y="600" width="26" height="190" rx="12" fill="url(#gold)"/>
-    <rect x="456" y="548" width="152" height="62" rx="16" fill="url(#gold)"/>
-    <path d="M608 556 L640 568 L640 590 L608 602 Z" fill="url(#gold)"/>
-    <line x1="470" y1="579" x2="594" y2="579" stroke="#fff6c8" stroke-width="5" opacity="0.7"/>
+<!-- white chest blaze -->
+<path d="M300 520 C286 600 290 720 318 818 L372 822 C356 720 352 610 372 520 Z" fill="#efeae2"/>
+<!-- shoulder muscle -->
+<path d="M420 520 C470 500 540 520 566 580" fill="none" stroke="#1b1f25" stroke-width="6" opacity="0.5"/>
+<!-- tattoos: gold ink with dark linework -->
+<g stroke="#2a1a04" stroke-width="7" stroke-linejoin="round" opacity="0.97">
+  <g transform="rotate(-38 540 660)">
+    <rect x="527" y="610" width="26" height="190" rx="12" fill="url(#gold)"/>
+    <rect x="464" y="558" width="152" height="62" rx="16" fill="url(#gold)"/>
+    <path d="M616 566 L648 578 L648 600 L616 612 Z" fill="url(#gold)"/>
+    <line x1="478" y1="589" x2="602" y2="589" stroke="#fff6c8" stroke-width="5" opacity="0.7"/>
   </g>
   <g fill="url(#gold)">
-    <circle cx="622" cy="548" r="38"/><circle cx="420" cy="548" r="30"/><circle cx="566" cy="776" r="32"/>
+    <circle cx="632" cy="556" r="38"/><circle cx="440" cy="590" r="28"/><circle cx="574" cy="784" r="32"/>
   </g>
   <g fill="none" stroke="#7a4c0c" stroke-width="4">
-    <circle cx="622" cy="548" r="25"/><circle cx="420" cy="548" r="19"/><circle cx="566" cy="776" r="20"/>
+    <circle cx="632" cy="556" r="25"/><circle cx="440" cy="590" r="18"/><circle cx="574" cy="784" r="20"/>
   </g>
   <g fill="#fff6c8" stroke="none" opacity="0.8">
-    <ellipse cx="612" cy="536" rx="10" ry="6"/><ellipse cx="413" cy="539" rx="8" ry="5"/><ellipse cx="558" cy="766" rx="8" ry="5"/>
+    <ellipse cx="622" cy="544" rx="10" ry="6"/><ellipse cx="434" cy="582" rx="7" ry="5"/><ellipse cx="566" cy="774" rx="8" ry="5"/>
   </g>
 </g>
-<g stroke="#2a170a" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
-  <!-- thigh line -->
-  <path d="M560 690 C600 640 690 630 740 680" fill="none" stroke-width="6" opacity="0.6"/>
-  <!-- near front leg and paw -->
-  <path d="M350 560 C360 540 408 540 416 560 L412 852 L354 852 Z" fill="url(#fur)" stroke="none"/>
-  <path d="M354 852 L352 690 M412 852 L414 720" fill="none"/>
-  <ellipse cx="372" cy="868" rx="54" ry="22" fill="#c48a52"/>
-  <path d="M352 868 L352 884 M372 870 L372 888 M392 868 L392 884" stroke-width="5"/>
-  <!-- neck -->
-  <path d="M338 500 C326 410 346 330 400 296 L486 300 C504 360 496 430 476 474 Z" fill="url(#fur)"/>
-  <!-- gold collar with a coin tag -->
-  <path d="M336 456 C380 474 432 480 482 466" fill="none" stroke="#3d2405" stroke-width="30"/>
-  <path d="M336 456 C380 474 432 480 482 466" fill="none" stroke="url(#gold)" stroke-width="20"/>
-  <circle cx="404" cy="500" r="20" fill="url(#gold)" stroke-width="6"/>
-  <!-- head -->
-  <ellipse cx="422" cy="298" rx="104" ry="94" fill="url(#fur)"/>
-  <path d="M362 252 C300 246 232 262 206 298 C194 330 210 360 242 368 C292 378 352 372 402 360 Z" fill="url(#fur)"/>
-  <path d="M258 366 C282 398 332 398 362 368" fill="#c58c55"/>
-  <path d="M236 350 C272 360 312 360 348 350" fill="none" stroke-width="6"/>
-  <!-- ear -->
-  <path d="M446 244 C514 260 524 362 508 452 C498 504 456 508 440 470 C424 400 420 318 446 244 Z" fill="url(#ear)"/>
+<g stroke="#1b1f25" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M562 694 C602 644 694 634 746 684" fill="none" stroke-width="6" opacity="0.55"/>
+  <!-- near front leg (stocky) and white paw -->
+  <path d="M336 560 C348 540 412 540 424 560 L420 850 L342 850 Z" fill="url(#fur)" stroke="none"/>
+  <path d="M342 850 L338 680 M420 850 L424 700" fill="none"/>
+  <ellipse cx="376" cy="868" rx="60" ry="23" fill="#efeae2"/>
+  <path d="M354 870 L354 886 M376 872 L376 890 M398 870 L398 886" stroke-width="5"/>
+  <!-- thick neck -->
+  <path d="M330 500 C312 420 336 350 396 318 L510 324 C532 390 522 452 500 494 Z" fill="url(#fur)"/>
+  <!-- studded gold collar with a coin tag -->
+  <path d="M328 462 C380 486 448 490 508 470" fill="none" stroke="#2a1a04" stroke-width="40"/>
+  <path d="M328 462 C380 486 448 490 508 470" fill="none" stroke="url(#gold)" stroke-width="28"/>
+  <g fill="#fff3c0" stroke-width="4">
+    <circle cx="352" cy="472" r="7"/><circle cx="388" cy="481" r="7"/><circle cx="426" cy="484" r="7"/>
+    <circle cx="464" cy="480" r="7"/><circle cx="496" cy="473" r="7"/>
+  </g>
+  <circle cx="420" cy="520" r="22" fill="url(#gold)" stroke-width="6"/>
+  <!-- small folded (rose) ears -->
+  <path d="M350 214 C326 190 296 182 276 196 C282 222 304 244 330 248 Z" fill="url(#furDark)"/>
+  <path d="M500 210 C526 186 560 178 580 192 C574 220 552 242 522 246 Z" fill="url(#furDark)"/>
+  <path d="M296 206 C306 224 318 236 334 242 M562 200 C552 220 540 232 526 238" fill="none" stroke-width="4" opacity="0.6"/>
+  <!-- broad blocky head and wide cheeks -->
+  <path d="M336 228 C356 192 398 180 428 180 C460 180 502 192 520 228 C552 266 570 326 556 368 C542 404 502 420 470 422 L380 422 C338 420 298 404 284 368 C270 326 302 266 336 228 Z" fill="url(#cheek)"/>
+  <path d="M300 380 C330 412 520 412 548 380" fill="none" stroke-width="5" opacity="0.45"/>
+  <!-- short, wide white muzzle -->
+  <path d="M278 352 C280 312 326 298 372 302 C426 300 452 326 450 362 C448 404 412 426 364 426 C310 426 276 396 278 352 Z" fill="#efeae2"/>
+  <!-- white blaze up the forehead -->
+  <path d="M398 300 C392 262 404 214 420 196 C432 214 438 262 428 302 Z" fill="#efeae2" stroke="none"/>
   <!-- nose -->
-  <ellipse cx="214" cy="300" rx="27" ry="23" fill="#1d120a"/>
+  <path d="M318 326 C320 306 384 304 390 324 C392 342 366 356 354 356 C340 356 316 344 318 326 Z" fill="#1b1f25"/>
+  <!-- grin -->
+  <path d="M294 380 C328 410 400 414 438 384" fill="none" stroke-width="7"/>
+  <path d="M346 400 C356 428 392 430 400 404 Z" fill="#e2687a" stroke-width="5"/>
+  <path d="M354 356 L354 378" fill="none" stroke-width="5"/>
 </g>
-<ellipse cx="206" cy="292" rx="9" ry="6" fill="#ffffff" opacity="0.55"/>
-<!-- eye and brow -->
-<ellipse cx="378" cy="280" rx="17" ry="14" fill="#2a170a"/>
-<circle cx="372" cy="275" r="5" fill="#ffffff"/>
-<path d="M352 258 C368 248 392 248 406 258" fill="none" stroke="#2a170a" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="340" cy="318" rx="10" ry="5" fill="#ffffff" opacity="0.55"/>
+<!-- eyes, brows and forehead wrinkle -->
+<ellipse cx="378" cy="262" rx="15" ry="13" fill="#1b1f25"/><circle cx="373" cy="257" r="4.5" fill="#ffffff"/>
+<ellipse cx="470" cy="262" rx="15" ry="13" fill="#1b1f25"/><circle cx="465" cy="257" r="4.5" fill="#ffffff"/>
+<path d="M352 240 C366 230 390 232 402 242 M446 242 C460 232 484 230 498 240" fill="none" stroke="#1b1f25" stroke-width="7" stroke-linecap="round"/>
 </svg>"""
 with tempfile.TemporaryDirectory() as td:
     svg_path, png_path = os.path.join(td, "dog.svg"), os.path.join(td, "dog.png")
