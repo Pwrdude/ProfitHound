@@ -57,117 +57,114 @@ paste_masked(img, radial((S, S), (36, 64, 92, 255), (8, 14, 26, 255), center=(C,
 d = ImageDraw.Draw(img)
 d.ellipse((C - R_RING + 8, C - R_RING + 8, C + R_RING - 8, C + R_RING - 8), outline=(200, 160, 90, 110), width=6)
 
-# 4-6. The Profit Hound: a sitting pitbull with a gold hammer and gold coins tattooed
-# on its shoulder and side, drawn as SVG and rendered with rsvg-convert.
-import subprocess, tempfile
-DOG_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-<defs>
-  <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#9aa6b3"/><stop offset="1" stop-color="#4c5561"/></linearGradient>
-  <linearGradient id="furDark" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#76818e"/><stop offset="1" stop-color="#394049"/></linearGradient>
-  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#fff0a8"/><stop offset="0.5" stop-color="#f3c548"/><stop offset="1" stop-color="#b9780f"/></linearGradient>
-  <radialGradient id="cheek" cx="0.4" cy="0.35" r="0.7">
-    <stop offset="0" stop-color="#a9b4c0"/><stop offset="1" stop-color="#596370"/></radialGradient>
-</defs>
-<g stroke="#1b1f25" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
-  <!-- short thin tail -->
-  <path d="M748 700 C800 690 838 660 858 612 C864 598 850 590 842 604 C824 640 792 664 740 676 Z" fill="url(#furDark)"/>
-  <!-- far front leg and paw (stocky) -->
-  <path d="M436 590 C452 574 494 574 506 590 L504 850 L438 850 Z" fill="url(#furDark)" stroke="none"/>
-  <path d="M438 700 L438 850 M505 680 L504 850" fill="none"/>
-  <ellipse cx="474" cy="866" rx="52" ry="21" fill="#e9e4dc"/>
-  <!-- muscular body with a deep chest -->
-  <path d="M322 480 C278 560 276 700 316 822 L560 846 C650 864 748 844 768 760 C788 656 730 556 640 504 C584 470 470 446 392 454 C360 458 338 466 322 480 Z" fill="url(#fur)"/>
-  <!-- haunch -->
-  <ellipse cx="652" cy="738" rx="126" ry="110" fill="url(#fur)"/>
-  <ellipse cx="606" cy="854" rx="78" ry="26" fill="#e9e4dc"/>
-</g>
-<!-- white chest blaze -->
-<path d="M300 520 C286 600 290 720 318 818 L372 822 C356 720 352 610 372 520 Z" fill="#efeae2"/>
-<!-- shoulder muscle -->
-<path d="M420 520 C470 500 540 520 566 580" fill="none" stroke="#1b1f25" stroke-width="6" opacity="0.5"/>
-<!-- tattoos: gold ink with dark linework -->
-<g stroke="#2a1a04" stroke-width="7" stroke-linejoin="round" opacity="0.97">
-  <g transform="rotate(-38 540 660)">
-    <rect x="527" y="610" width="26" height="190" rx="12" fill="url(#gold)"/>
-    <rect x="464" y="558" width="152" height="62" rx="16" fill="url(#gold)"/>
-    <path d="M616 566 L648 578 L648 600 L616 612 Z" fill="url(#gold)"/>
-    <line x1="478" y1="589" x2="602" y2="589" stroke="#fff6c8" stroke-width="5" opacity="0.7"/>
-  </g>
-  <g fill="url(#gold)">
-    <circle cx="632" cy="556" r="38"/><circle cx="440" cy="590" r="28"/><circle cx="574" cy="784" r="32"/>
-  </g>
-  <g fill="none" stroke="#7a4c0c" stroke-width="4">
-    <circle cx="632" cy="556" r="25"/><circle cx="440" cy="590" r="18"/><circle cx="574" cy="784" r="20"/>
-  </g>
-  <g fill="#fff6c8" stroke="none" opacity="0.8">
-    <ellipse cx="622" cy="544" rx="10" ry="6"/><ellipse cx="434" cy="582" rx="7" ry="5"/><ellipse cx="566" cy="774" rx="8" ry="5"/>
-  </g>
-</g>
-<g stroke="#1b1f25" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
-  <path d="M562 694 C602 644 694 634 746 684" fill="none" stroke-width="6" opacity="0.55"/>
-  <!-- near front leg (stocky) and white paw -->
-  <path d="M336 560 C348 540 412 540 424 560 L420 850 L342 850 Z" fill="url(#fur)" stroke="none"/>
-  <path d="M342 850 L338 680 M420 850 L424 700" fill="none"/>
-  <ellipse cx="376" cy="868" rx="60" ry="23" fill="#efeae2"/>
-  <path d="M354 870 L354 886 M376 872 L376 890 M398 870 L398 886" stroke-width="5"/>
-  <!-- thick neck -->
-  <path d="M330 500 C312 420 336 350 396 318 L510 324 C532 390 522 452 500 494 Z" fill="url(#fur)"/>
-  <!-- studded gold collar with a coin tag -->
-  <path d="M328 462 C380 486 448 490 508 470" fill="none" stroke="#2a1a04" stroke-width="40"/>
-  <path d="M328 462 C380 486 448 490 508 470" fill="none" stroke="url(#gold)" stroke-width="28"/>
-  <g fill="#fff3c0" stroke-width="4">
-    <circle cx="352" cy="472" r="7"/><circle cx="388" cy="481" r="7"/><circle cx="426" cy="484" r="7"/>
-    <circle cx="464" cy="480" r="7"/><circle cx="496" cy="473" r="7"/>
-  </g>
-  <circle cx="420" cy="520" r="22" fill="url(#gold)" stroke-width="6"/>
-  <!-- small, high-set rose ears -->
-  <path d="M334 212 L280 172 C266 194 274 228 302 240 Z" fill="url(#furDark)"/>
-  <path d="M496 212 L550 172 C564 194 556 228 528 240 Z" fill="url(#furDark)"/>
-  <!-- flat-topped, very wide head with big cheeks -->
-  <path d="M310 206 C340 184 490 184 520 206 C570 232 600 300 590 362 C582 424 532 456 415 460 C298 456 248 424 240 362 C230 300 260 232 310 206 Z" fill="url(#cheek)"/>
-  <path d="M262 348 C268 396 296 424 334 440 M568 348 C562 396 534 424 496 440" fill="none" stroke-width="5" opacity="0.5"/>
-  <!-- square, blocky muzzle -->
-  <path d="M330 322 C330 304 362 296 415 296 C468 296 500 304 500 322 L502 394 C502 434 470 450 415 450 C360 450 328 434 328 394 Z" fill="#efeae2"/>
-  <path d="M398 298 C394 258 404 216 415 198 C426 216 436 258 432 298 Z" fill="#efeae2" stroke="none"/>
-  <!-- furrows between the eyes -->
-  <path d="M402 246 C406 258 406 270 403 280 M428 246 C424 258 424 270 427 280" fill="none" stroke-width="4" opacity="0.55"/>
-  <!-- big wide nose -->
-  <path d="M364 326 C366 302 464 302 466 326 C468 350 438 366 415 366 C392 366 362 350 364 326 Z" fill="#1b1f25"/>
-  <!-- jowls and the wide pitbull grin -->
-  <path d="M415 366 L415 388" fill="none" stroke-width="5"/>
-  <path d="M336 384 C366 420 398 416 415 392 C432 416 464 420 494 384" fill="none" stroke-width="7"/>
-  <path d="M330 396 C338 424 360 436 384 434 M500 396 C492 424 470 436 446 434" fill="none" stroke-width="5" opacity="0.7"/>
-  <path d="M394 404 C398 434 432 434 436 404 C424 411 406 411 394 404 Z" fill="#e2687a" stroke-width="5"/>
-  <!-- almond eyes -->
-  <path d="M332 284 C344 268 372 266 388 282 C374 296 346 298 332 284 Z" fill="#f3efe6" stroke-width="5"/>
-  <path d="M498 284 C486 268 458 266 442 282 C456 296 484 298 498 284 Z" fill="#f3efe6" stroke-width="5"/>
-</g>
-<circle cx="362" cy="282" r="11" fill="#3a2a1a"/><circle cx="362" cy="282" r="6" fill="#0d0d0d"/><circle cx="358" cy="278" r="3.5" fill="#ffffff"/>
-<circle cx="468" cy="282" r="11" fill="#3a2a1a"/><circle cx="468" cy="282" r="6" fill="#0d0d0d"/><circle cx="464" cy="278" r="3.5" fill="#ffffff"/>
-<ellipse cx="396" cy="318" rx="13" ry="5" fill="#ffffff" opacity="0.5"/>
-<!-- heavy brows angled toward the middle -->
-<path d="M326 262 C346 248 374 250 394 270 M504 262 C484 248 456 250 436 270" fill="none" stroke="#1b1f25" stroke-width="10" stroke-linecap="round"/>
-</svg>"""
-with tempfile.TemporaryDirectory() as td:
-    svg_path, png_path = os.path.join(td, "dog.svg"), os.path.join(td, "dog.png")
-    open(svg_path, "w").write(DOG_SVG)
-    subprocess.run(["rsvg-convert", "-w", str(S), "-h", str(S), "-o", png_path, svg_path], check=True)
-    dog = Image.open(png_path).convert("RGBA")
-dog = ImageChops.offset(dog, -20, -10)          # nudge left and up, clear of the badge
-dshadow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-dshadow.putalpha(dog.split()[3].point(lambda v: int(v * 0.6)))
-dshadow = ImageChops.offset(dshadow, 10, 16).filter(ImageFilter.GaussianBlur(14))
-layer = Image.new("RGBA", (S, S))
-layer.alpha_composite(dshadow)
-layer.alpha_composite(dog)
-paste_masked(img, layer, circle_mask(R_RING - 6))
-d = ImageDraw.Draw(img)
-CX, CY = 540, 690   # sparkle spot on the hammer tattoo (see section 8)
+# 4-6. Pile of gold coins: two coin stacks behind a heaped mound
+CX, CY = C - 20, C + 40
+pile = Image.new("RGBA", (S, S))
 
-# 7. Green profit arrow badge, lower right 
+
+def coin_sprite(rx, ry, th, rot=0):
+    w, h = 2 * rx + 8, 2 * ry + th + 8
+    im = Image.new("RGBA", (w, h))
+    d2 = ImageDraw.Draw(im)
+    # edge (the coin's thickness), seen from slightly above
+    d2.ellipse((4, 4 + th, 4 + 2 * rx, 4 + 2 * ry + th), fill=(132, 76, 6, 255))
+    d2.rectangle((4, 4 + ry, 4 + 2 * rx, 4 + ry + th), fill=(168, 102, 12, 255))
+    d2.line((4, 4 + ry + th // 2, 4 + 2 * rx, 4 + ry + th // 2), fill=(214, 150, 40, 255), width=max(2, th // 6))
+    # face
+    face = ImageDraw.Draw(m := Image.new("L", (w, h)))
+    face.ellipse((4, 4, 4 + 2 * rx, 4 + 2 * ry), fill=255)
+    paste_masked(im, linear((w, h), (255, 238, 156, 255), (200, 128, 18, 255), angle=-25), m)
+    d2 = ImageDraw.Draw(im)
+    ix, iy = int(rx * 0.16), int(ry * 0.16)
+    d2.ellipse((4 + ix, 4 + iy, 4 + 2 * rx - ix, 4 + 2 * ry - iy), outline=(176, 108, 14, 230), width=4)
+    ix2, iy2 = int(rx * 0.22), int(ry * 0.22)
+    d2.ellipse((4 + ix2, 4 + iy2, 4 + 2 * rx - ix2, 4 + 2 * ry - iy2), outline=(255, 244, 186, 150), width=3)
+    hl = Image.new("RGBA", (w, h))
+    ImageDraw.Draw(hl).ellipse((4 + rx * 0.35, 4 + ry * 0.2, 4 + rx * 1.1, 4 + ry * 0.75), fill=(255, 255, 240, 120))
+    paste_masked(im, hl.filter(ImageFilter.GaussianBlur(6)), m)
+    if rot:
+        im = im.rotate(rot, expand=True, resample=Image.BICUBIC)
+    return im
+
+
+def put(sprite, x, y):
+    pile.alpha_composite(sprite, (int(x - sprite.width / 2), int(y - sprite.height / 2)))
+
+
+rnd = random.Random(7)
+RX, RY, TH = (150, 58, 32) if MINI else (92, 36, 20)
+
+# soft shadow under the whole pile
+shadow = Image.new("RGBA", (S, S))
+ImageDraw.Draw(shadow).ellipse((CX - 330, CY + 120, CX + 320, CY + 250), fill=(0, 0, 0, 200))
+pile.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(22)))
+
+# stacks behind the mound
+STACKS = ((CX - 175, CY + 10, 5), (CX + 165, CY - 30, 7)) if MINI else ((CX - 190, CY + 10, 9), (CX + 175, CY - 20, 12))
+for sx, sy, n in STACKS:
+    for k in range(n):
+        put(coin_sprite(RX, RY, TH), sx + rnd.randint(-6, 6), sy - k * (TH + 2))
+
+# the mound: wide bottom layers first, narrower and higher layers on top,
+# back coins (higher on screen) before front ones
+if MINI:
+    layers = [(230, 150, 7), (170, 95, 5), (100, 40, 3), (30, -10, 1)]
+else:
+    layers = [(300, 160, 16), (255, 122, 14), (205, 84, 11), (155, 46, 9), (105, 8, 6), (60, -30, 4), (20, -66, 2)]
+for spread, base, n in layers:
+    coins = [(CX + rnd.uniform(-spread, spread), CY + base + rnd.uniform(-22, 22)) for _ in range(n)]
+    for x, y in sorted(coins, key=lambda c: c[1]):
+        put(coin_sprite(RX, RY, TH, rot=rnd.uniform(-14, 14)), x, y)
+
+# two coins tipped up against the heap
+if MINI:
+    put(coin_sprite(RX, RY, TH, rot=4), CX, CY - 50)
+else:
+    put(coin_sprite(RX, RY + 26, TH, rot=-28), CX - 130, CY + 50)
+    put(coin_sprite(RX, RY + 30, TH, rot=24), CX + 85, CY + 10)
+    put(coin_sprite(RX, RY, TH, rot=4), CX - 5, CY - 84)
+
+# keep the pile inside the dark field
+paste_masked(img, pile, circle_mask(R_RING - 6))
+d = ImageDraw.Draw(img)
+
+# 6b. CraftProfit's hammer coin standing in the pile, with a few coins in front of it
+HX, HY, R_COIN = C - 22, C - 40, 205
+coin_shadow = Image.new("RGBA", (S, S))
+ImageDraw.Draw(coin_shadow).ellipse((HX - R_COIN + 10, HY - R_COIN + 24, HX + R_COIN + 10, HY + R_COIN + 24), fill=(0, 0, 0, 170))
+img.alpha_composite(coin_shadow.filter(ImageFilter.GaussianBlur(14)))
+paste_masked(img, linear((S, S), (255, 236, 150, 255), (176, 106, 14, 255), angle=-25), circle_mask(R_COIN, HX, HY))
+paste_masked(img, linear((S, S), (168, 98, 10, 255), (255, 228, 130, 255), angle=-25), circle_mask(R_COIN - 18, HX, HY))
+paste_masked(img, radial((S, S), (255, 222, 110, 255), (214, 146, 30, 255), center=(HX - 50, HY - 60), radius=R_COIN, power=1.2),
+             circle_mask(R_COIN - 28, HX, HY))
+d = ImageDraw.Draw(img)
+for k in range(40):
+    a_ = 2 * math.pi * k / 40
+    x, y = HX + math.cos(a_) * (R_COIN - 9), HY + math.sin(a_) * (R_COIN - 9)
+    d.ellipse((x - 4, y - 4, x + 4, y + 4), fill=(255, 240, 180, 200))
+ham = Image.new("RGBA", (S, S))
+hd = ImageDraw.Draw(ham)
+k = 0.68   # CraftProfit's hammer, scaled to this coin
+hd.rounded_rectangle((C - 26 * k, C - 90 * k, C + 26 * k, C + 230 * k), radius=int(24 * k), fill=(255, 255, 255, 255))
+hd.rounded_rectangle((C - 150 * k, C - 190 * k, C + 150 * k, C - 70 * k), radius=int(30 * k), fill=(255, 255, 255, 255))
+hd.polygon([(C + 150 * k, C - 175 * k), (C + 210 * k, C - 150 * k), (C + 210 * k, C - 110 * k), (C + 150 * k, C - 85 * k)],
+           fill=(255, 255, 255, 255))
+ham = ham.rotate(38, resample=Image.BICUBIC, center=(C, C), translate=(HX - C - 4, HY - C + 20))
+hm = ham.split()[3]
+paste_masked(img, Image.new("RGBA", (S, S), (110, 60, 5, 230)), ImageChops.offset(hm, 7, 8))
+paste_masked(img, Image.new("RGBA", (S, S), (255, 248, 200, 220)), ImageChops.offset(hm, -5, -6))
+paste_masked(img, linear((S, S), (196, 124, 18, 255), (150, 86, 8, 255), angle=-25), hm)
+shine = Image.new("RGBA", (S, S))
+ImageDraw.Draw(shine).ellipse((HX - 150, HY - 175, HX + 30, HY - 80), fill=(255, 255, 255, 90))
+paste_masked(img, shine.filter(ImageFilter.GaussianBlur(22)), circle_mask(R_COIN - 28, HX, HY))
+front = Image.new("RGBA", (S, S))
+pile = front
+for x, y, rot in ((CX - 175, CY + 150, -10), (CX - 60, CY + 178, 6), (CX + 70, CY + 165, -4), (CX + 180, CY + 140, 12)):
+    put(coin_sprite(RX, RY, TH, rot=rot), x, y)
+paste_masked(img, front, circle_mask(R_RING - 6))
+d = ImageDraw.Draw(img)
+
+# 7. Green profit arrow badge, lower right (full icon only; the minimap button keeps just the pile)
 if not MINI:
     BX, BY, BR = C + 255, C + 250, 150
     badge_sh = Image.new("RGBA", (S, S))
@@ -189,7 +186,7 @@ if not MINI:
     ImageDraw.Draw(bs).ellipse((BX - 110, BY - 130, BX + 20, BY - 60), fill=(255, 255, 255, 80))
     paste_masked(img, bs.filter(ImageFilter.GaussianBlur(14)), circle_mask(BR - 18, BX, BY))
 
-# 8. Sparkles on the tattoo and the field
+# 8. Sparkles on the top of the pile and the field
 def sparkle(draw, x, y, r, w):
     draw.polygon([(x, y - r), (x + w, y - w), (x + r, y), (x + w, y + w), (x, y + r), (x - w, y + w), (x - r, y), (x - w, y - w)],
                  fill=(255, 255, 235, 255))
@@ -197,7 +194,7 @@ sp = Image.new("RGBA", (S, S))
 sparkle(ImageDraw.Draw(sp), CX + 40, CY - 120, 70, 14)
 img.alpha_composite(sp.filter(ImageFilter.GaussianBlur(2)))
 sp2 = Image.new("RGBA", (S, S))
-sparkle(ImageDraw.Draw(sp2), C + 250, C - 270, 34, 8)
+sparkle(ImageDraw.Draw(sp2), C - 300, C - 250, 34, 8)
 img.alpha_composite(sp2.filter(ImageFilter.GaussianBlur(1)))
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)))
