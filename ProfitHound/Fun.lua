@@ -153,6 +153,7 @@ end
 
 -- One line for the trophy bar at the bottom of the window.
 function Fun.TrophyText(view)
+  if view == "resets" and ns.Resets then return ns.Resets.TrophyText() end
   local st = stats()
   if view == "quests" then
     local parts = { "Quest gold earned " .. ns.Money(st.questEarned or 0), "Turn-ins: " .. (st.questTurnIns or 0) }

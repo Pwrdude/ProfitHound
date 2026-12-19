@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.2.0 – 2026-12-19
+Reset Hound joins Profit Hound as the **Resets** tab.
+
+- **Buy Queue**: auctions priced well under the market. For each item Profit Hound walks up the
+  listings from the cheapest and finds the most profitable reset: buy everything under a price
+  wall and repost 1 silver below it, after the auction house cut. It only queues resets that clear
+  your minimum margin, minimum profit, quantity and session budget, never buys your own listings,
+  and never resets above a cap (150% of the item's usual price by default).
+- **Find Resets** checks your watchlist and the best 25 finds from the last **Full Scan** live.
+  One full scan now feeds both auction prices and resets.
+- **Buy Next** buys one queued reset per click. For stackable goods the first click gets the real
+  price from the server and the second confirms; if the price moved it is skipped.
+  Right-click a row to skip it.
+- **To Post** lists what you bought; **Post Next** posts one item per click at its reset price
+  (collect your purchases from the mailbox first).
+- **Watchlist**: shift-click an item into the box on the Resets tab, with an optional max buy price
+  and a fixed reset price (blank = automatic). Right-click a row to stop watching.
+- **Price graph**: click any item on the Resets tab to see its lowest price and market median over
+  time, with the sellers seen resetting it.
+- **Rivals**: sellers spotted resetting the same markets (the cheap stock vanished between two of
+  your checks and their stock grew near the new price) or controlling them (half of an item's
+  listings on a full scan). You get a chat alert when a reset by someone else is spotted.
+- New **Auction resets** section on the Settings tab: session budget, minimum profit and margin,
+  most units per item, reset cap, posting time (12/24/48h) and whether full scans include gear.
+- `/ph resets` opens the tab.
+
 ## 1.1.3 – 2026-12-18
 - Back to the original 1.0.0 icon: CraftProfit's hammer coin standing in Gold Quests' pile of gold,
   with the green locator marker. The dog icons tried in 1.1.0 to 1.1.2 are dropped.

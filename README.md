@@ -2,13 +2,14 @@
 
 <img src="art/Icon-1024.png" width="96" alt="Profit Hound icon">
 
-CraftProfit and Gold Quests in one World of Warcraft: Forever addon (client 1.60.x,
+CraftProfit, Gold Quests and Reset Hound in one World of Warcraft: Forever addon (client 1.60.x,
 Interface 16001; Forever uses the modern game API). One window, one minimap button:
 
 - **Profits** – the most profitable crafted items for each of your professions, from auction house prices and vendor material prices.
 - **Vendor Flips** – items sold by NPC vendors that sell on the auction house for more than the vendor charges, with limited-stock tracking, learned restock times, and a ledger of what your flips spent and earned.
 - **Cooldowns** – a timer for every crafting cooldown on every character, with a chat, on-screen and sound alert when one is ready.
 - **Gold Quests** – quests ranked by the gold they pay on completion, #1 first, with who gives them and where. Click a quest to open it in your quest log; send the list to TomTom in ranking order.
+- **Resets** – auctions priced well under the market: buy out the cheap listings and repost them at the reset price, one click per buy and per post. A watchlist, a price graph per item, and a list of rival sellers resetting the same markets.
 - **Settings** – every option, also under Options > AddOns > Profit Hound.
 
 ## Look
@@ -44,6 +45,13 @@ button on the auction window.
 4. Talk to quest givers and keep quests in your log; every quest with a gold reward is ranked on **Gold Quests**. **Scan Zone** records the quest markers in your zone.
 5. Hover any row for the full breakdown.
 
+On **Resets**: add items on the **Watchlist** (shift-click an item into the box, optional max buy
+and reset price), or press **Full Scan**. Then **Find Resets** checks live prices and fills the
+**Buy Queue**. **Buy Next** buys one reset per click (stackable goods take two clicks: price, then
+confirm). Collect your purchases from the mailbox, then **Post Next** relists them. Click an item for
+its price graph; **Rivals** lists other sellers seen resetting or controlling a market.
+Limits (budget, margin, minimum profit, reset cap) are on the Settings tab.
+
 On **Gold Quests**: click a quest to open it in your quest log (with its waypoint), right-click
 for the waypoint only. **Send to TomTom** adds the ranked quests in order with the arrow on #1;
 **Copy /way List** gives one `/way` command per quest.
@@ -58,7 +66,15 @@ for the waypoint only. **Send to TomTom** adds the ranked quests in order with t
 - **Restock time** for limited stock is learned: when you see an item sold out and later back in stock, that gap is the upper bound.
 - **Quest gold** is replaced only by a more reliable figure: zone scan (*est.*), quest log, quest giver window, turn-in window, then the gold actually paid.
 
-Prices are observations, not guarantees.
+- **Resets** walk up an item's listings from the cheapest. At each price wall they ask what buying
+  everything below it and reposting 1 silver under it would make after the AH cut, and keep the most
+  profitable step that clears your limits. Fixed reset prices from the watchlist are used as given.
+- **Rivals** are inferred, not certain: the cheap stock vanished between two of your checks within
+  6 hours, the lowest price rose 20%+, and a seller's stock near the new price grew by at least 30%
+  of what vanished. Your own purchases are excluded.
+
+Prices are observations, not guarantees. Every auction house purchase and post is your own click;
+nothing is bought or posted automatically.
 
 ## Art
 

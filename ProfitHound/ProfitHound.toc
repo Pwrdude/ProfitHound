@@ -1,8 +1,8 @@
 ## Interface: 16001, 120107
 ## Title: Profit Hound
-## Notes: CraftProfit and Gold Quests in one: most profitable crafts, vendor-to-AH flips, crafting cooldowns, and quests ranked by the gold they pay with TomTom waypoints.
+## Notes: CraftProfit, Gold Quests and Reset Hound in one: most profitable crafts, vendor-to-AH flips, crafting cooldowns, quests ranked by the gold they pay, and auction resets with a price graph and rival tracking.
 ## Author: Pwrdude
-## Version: 1.1.3
+## Version: 1.2.0
 ## SavedVariables: ProfitHoundDB
 ## OptionalDeps: TomTom, CraftProfit, GoldQuests
 ## IconTexture: Interface\AddOns\ProfitHound\Media\Icon
@@ -15,5 +15,6 @@ Scanner.lua
 Cooldowns.lua
 Vendor.lua
 Quests.lua
+Resets.lua
 Fun.lua
 UI.lua

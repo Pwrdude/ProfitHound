@@ -1,11 +1,11 @@
 -- Profit Hound: Core
--- CraftProfit and Gold Quests in one addon.
+-- CraftProfit, Gold Quests and Reset Hound in one addon.
 -- Shared namespace, saved data, event dispatch, API shims, helpers and slash commands.
 -- WoW Forever (1.60.x, Interface 16001) runs on the modern game engine: auction
 -- house is C_AuctionHouse, professions are C_TradeSkillUI, item calls live in C_Item.
 local ADDON, ns = ...
 
-ns.version = "1.1.3"
+ns.version = "1.2.0"
 ns.MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\Media\\"
 
 -- Everything that persists between sessions lives in ProfitHoundDB (account-wide).
@@ -28,6 +28,21 @@ local defaults = {
     levelPad      = 3,      -- "well above" = more than this many levels
     hideCompleted = true,   -- hide quests this character already finished
     maxWaypoints  = 15,     -- how many to send to TomTom at once
+  },
+  resets      = {     -- Resets tab (formerly Reset Hound)
+    budget      = 5000 * 10000, -- most copper spent on resets per session
+    minMargin   = 15,     -- profit after the AH cut, % of what you pay
+    minProfit   = 10,     -- skip resets that make less than this many gold
+    maxQty      = 1000,   -- most units bought per item per reset
+    capMult     = 150,    -- never reset above this % of the item's market median
+    duration    = 2,      -- post for 1 = 12h, 2 = 24h, 3 = 48h
+    includeGear = false,  -- full scan also looks at non-stackable items
+    watch       = {},     -- [itemID] = { maxBuy = copper?, reset = copper? }
+    holdings    = {},     -- [itemID] = { target = copper, qty = n } bought, waiting to post
+    history     = {},     -- [itemID] = { { t, floor, med, qty }, ... } for the price graph
+    snap        = {},     -- [itemID] = last market snapshot, used to spot other resetters
+    rivals      = {},     -- [seller] = { resets, dominant, last, items = { [itemID] = time } }
+    stats       = {},     -- bought, spent
   },
   imported    = {},   -- which old addons' data has been copied in
   settings    = {
@@ -284,12 +299,14 @@ SlashCmdList.PROFITHOUND = function(input)
     ns.ToggleMain("cd")
   elseif cmd == "quests" or cmd == "gold" then
     ns.ToggleMain("quests")
+  elseif cmd == "resets" or cmd == "reset" then
+    ns.ToggleMain("resets")
   elseif cmd == "settings" or cmd == "options" then
     ns.ShowSettings()
   elseif cmd == "debug" then
     ns.CheckAPI(true)
   else
     ns.Print("Click the Profit Hound button on the minimap. Everything, settings included, is in that window.")
-    ns.Print("Shortcuts: /ph, /ph profit, /ph flips, /ph cd, /ph quests, /ph settings, /ph debug")
+    ns.Print("Shortcuts: /ph, /ph profit, /ph flips, /ph cd, /ph quests, /ph resets, /ph settings, /ph debug")
   end
 end

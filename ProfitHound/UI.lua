@@ -3,6 +3,8 @@
 -- Flips     - vendor items that sell on the AH for more than the vendor charges.
 -- Cooldowns - every crafting cooldown on every character, with a live countdown.
 -- Gold Quests - quests ranked by the gold they pay, where to find them, TomTom waypoints.
+-- Resets    - auctions priced under market: buy out the cheap wall, repost higher,
+--             with a price graph and a list of other sellers doing the same.
 -- Settings  - every option, also under Options > AddOns > Profit Hound.
 -- Look: gold-rush theme all year, Winter Veil touches in season (see Fun.lua),
 -- a top-3 podium with medals, glowing rows, coin bursts, sparkles and snowfall.
@@ -29,6 +31,9 @@ local questButtons, questChecks = {}, {}
 local SyncAllSettings   -- defined with the Settings page below
 local tabs = {}
 local profButtons, filterButtons = {}, {}
+local resetFilter = "queue"   -- queue / post / watch / rivals
+local resetFilterButtons, resetWidgets, resetButtons = {}, {}, {}
+local resetBuyBtn
 
 local COLS = {
   profit = {
@@ -49,8 +54,24 @@ local COLS = {
   },
 }
 
+-- The Resets tab has four lists; COLS.resets is set to the one showing.
+local RESET_COLS = {
+  queue  = { { "Item", 230, "name" }, { "Qty", 50, "qty" }, { "You pay", 95, "cost" },
+             { "Post at (each)", 95, "target" }, { "Profit", 90, "profit" }, { "", 88, "order" } },
+  post   = { { "Item", 230, "name" }, { "Qty", 50, "qty" }, { "", 0 },
+             { "Post at (each)", 120, "target" }, { "After cut", 100, "profit" }, { "Where", 148, "status" } },
+  watch  = { { "Item", 230, "name" }, { "Max buy", 95, "maxBuy" }, { "Reset at", 95, "reset" },
+             { "Lowest now", 100, "floor" }, { "Rivals", 60, "rivals" }, { "Checked", 68, "seen" } },
+  rivals = { { "Seller", 230, "name" }, { "Resets", 70, "resets" }, { "Controls", 80, "dominant" },
+             { "Items", 60, "items" }, { "Last seen", 120, "last" }, { "", 88 } },
+}
+local RESET_SORT = { queue = { "order", false }, post = { "profit", true }, watch = { "name", false },
+                     rivals = { "resets", true } }
+COLS.resets = RESET_COLS.queue
+
 local DEFAULT_SORT = {
   profit = { "profit", true }, flips = { "profit", true }, cd = { "remain", false }, quests = { "money", true },
+  resets = { "order", false },
 }
 local QUEST_ICON_NEW = "Interface\\GossipFrame\\AvailableQuestIcon"
 local QUEST_ICON_LOG = "Interface\\GossipFrame\\ActiveQuestIcon"
@@ -106,6 +127,8 @@ local function buildData()
       row.stockText, row.stockSort = stockInfo(row.v)
       data[#data + 1] = row
     end
+  elseif view == "resets" then
+    for _, row in ipairs(ns.Resets.Rows(resetFilter)) do data[#data + 1] = row end
   elseif view == "quests" then
     local Q = ns.Quests
     for rank, rec in ipairs(Q.Ranked()) do
@@ -141,6 +164,7 @@ end
 local MEDAL_GLOW = { { 1, 0.78, 0.2 }, { 0.8, 0.85, 0.95 }, { 0.85, 0.5, 0.25 } }
 
 local function layoutColumns()
+  COLS.resets = RESET_COLS[resetFilter]
   local cols = COLS[view]
   local x = 0
   for c = 1, NCOLS do
@@ -201,11 +225,17 @@ local function setProfButtons()
     cb:SetShown(view == "quests")
     cb:SetChecked(ns.db.questOpts[key])
   end
+  for _, b in ipairs(resetFilterButtons) do
+    b:SetShown(view == "resets")
+    if b.key == resetFilter then b:LockHighlight() else b:UnlockHighlight() end
+  end
+  for _, w in ipairs(resetWidgets) do w:SetShown(view == "resets") end
 end
 
 local function setStatus()
   local quests = view == "quests"
-  statusText:SetPoint("RIGHT", f, "RIGHT", quests and -380 or -250, 0)
+  local resets = view == "resets"
+  statusText:SetPoint("RIGHT", f, "RIGHT", quests and -380 or resets and -450 or -250, 0)
   if statusOverride then
     statusText:SetText("|cffffd200" .. statusOverride .. "|r")
   elseif quests then
@@ -224,6 +254,8 @@ local function setStatus()
       txt = txt .. "  |cff999999(open the AH to scan)|r"
     end
     statusText:SetText(txt)
+  elseif resets then
+    statusText:SetText(ns.Resets.StatusText())
   elseif view == "settings" then
     statusText:SetText("Changes are saved right away.")
   else
@@ -235,10 +267,26 @@ local function setStatus()
   scanFullBtn:SetEnabled(canScan and wait == 0)
   scanRecBtn:SetEnabled(canScan)
   scanRecBtn:SetText(view == "flips" and "Scan Flips" or "Scan Recipes")
-  scanFullBtn:SetShown(view == "profit" or view == "flips")
+  scanFullBtn:SetShown(view == "profit" or view == "flips" or resets)
   scanRecBtn:SetShown(view == "profit" or view == "flips")
   for _, b in ipairs(questButtons) do b:SetShown(quests) end
+  for _, b in ipairs(resetButtons) do b:SetShown(resets) end
+  if resetBuyBtn then resetBuyBtn:SetText(ns.Resets.BuyLabel()) end
   skin.trophy:SetText(ns.Fun.TrophyText(view))
+end
+
+-- One cell of the Resets tab.
+local MONEY_KEYS = { cost = true, target = true, profit = true, floor = true }
+local function resetCell(d, key)
+  if not key then return "" end
+  local v = d[key]
+  if key == "order" then return d.status or "" end
+  if key == "maxBuy" then return v and ns.Money(v) or "|cff999999any|r" end
+  if key == "reset" then return v and ns.Money(v) or "|cff999999auto|r" end
+  if MONEY_KEYS[key] then return v and ns.Money(v) or "" end
+  if key == "seen" or key == "last" then return v and ns.Ago(v):gsub(" ago", "") or "" end
+  if v == nil then return "" end
+  return tostring(v)
 end
 
 local function pct(m)
@@ -287,6 +335,10 @@ local function drawRows()
         c[4]:SetText(ns.Money(d.profit))
         c[5]:SetText(pct(d.margin))
         c[6]:SetText("")
+      elseif view == "resets" then
+        local cols = COLS.resets
+        for k = 2, NCOLS do c[k]:SetText(resetCell(d, cols[k][3])) end
+        setGlow(row, d.isNext and { 0.25, 1, 0.35 } or nil)
       elseif view == "quests" then
         if not d.rank then
           row.medal:Hide()
@@ -322,6 +374,19 @@ local function drawRows()
     local msg
     if view == "profit" then
       msg = "No recipes yet.\n\nOpen each of your profession windows once so Profit Hound can learn your recipes,\nthen open the auction house and press Full Scan or Scan Recipes.\n\nVisiting a trade goods vendor teaches it vendor prices for thread, vials and so on."
+    elseif view == "resets" then
+      msg = ({
+        queue  = "Nothing queued.\n\nAdd items on the Watchlist (shift-click an item into the box above, then Add),\n" ..
+                 "or press Full Scan to look at every item. Then press Find Resets: it checks live prices\n" ..
+                 "and queues the buys that clear your limits (set them on the Settings tab).\n\n" ..
+                 "Buy Next buys one at a time; your purchases arrive in the mailbox, then Post Next relists them.",
+        post   = "Nothing waiting to post.\n\nItems you buy on the Buy Queue show up here until you post them.",
+        watch  = "Your watchlist is empty.\n\nShift-click an item into the Item box above (or type its ID), set a\n" ..
+                 "max buy price and a reset price if you want (blank = automatic), then press Add.",
+        rivals = "No rivals spotted yet.\n\nThey appear when an item's cheap stock vanishes between two of your checks\n" ..
+                 "and one seller owns most of the new lowest listings, or when a full scan shows\n" ..
+                 "one seller holding half of an item's listings.",
+      })[resetFilter]
     elseif view == "quests" then
       msg = "No ranked quests yet.\n\nTalk to quest givers, keep quests in your log, or press Scan Zone.\n" ..
         "Every quest with a gold reward is recorded and ranked here, #1 first.\n\n" ..
@@ -446,6 +511,31 @@ local function rowOnEnter(self)
   GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
   if d.quest then
     questTooltip(d)
+    GameTooltip:Show()
+    return
+  end
+  if d.resetRow then
+    local hl = d.link and d.link:match("|H(.-)|h")
+    if hl then GameTooltip:SetHyperlink(hl) else GameTooltip:AddLine(d.name, 1, 1, 1) end
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine("Profit Hound - resets", 0.2, 1, 0.6)
+    if d.resetRow == "queue" then
+      local e = d.entry
+      line("Buy", string.format("%dx for %s", e.qty, ns.Money(e.cost)))
+      if e.kind == "commodity" then line("Highest price paid (each)", ns.Money(e.maxUnit)) end
+      line("Post at (each)", ns.Money(e.target))
+      line("Profit after " .. math.floor(ns.db.settings.ahCut * 100 + 0.5) .. "% cut", ns.Money(e.profit), { 1, 0.82, 0 })
+      GameTooltip:AddLine("Right-click: skip this buy.", 0.5, 0.5, 0.5)
+    elseif d.resetRow == "watch" then
+      GameTooltip:AddLine("Right-click: stop watching.", 0.5, 0.5, 0.5)
+    end
+    local rv = d.itemID and ns.Resets.RivalsFor(d.itemID) or {}
+    if #rv > 0 then GameTooltip:AddLine("Rivals here: " .. table.concat(rv, ", "), 1, 0.5, 0.5, true) end
+    if d.resetRow == "rival" then
+      GameTooltip:AddLine("Seen resetting " .. d.resets .. " time(s) and controlling " .. d.dominant .. " market(s).", 1, 1, 1, true)
+    else
+      GameTooltip:AddLine("Click: price graph. Shift-click: link in chat.", 0.5, 0.5, 0.5)
+    end
     GameTooltip:Show()
     return
   end
@@ -762,6 +852,57 @@ local function BuildSettings(p)
     end
   end
 
+  -- Bottom: Resets tab limits
+  local RS = function() return ns.db.resets end
+  local function numBox(x, y, label, get, set, help)
+    local fs = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    fs:SetPoint("TOPLEFT", x + 8, y - 5)
+    fs:SetText(label)
+    local e = CreateFrame("EditBox", nil, p, "InputBoxTemplate")
+    e:SetSize(70, 20)
+    e:SetPoint("TOPLEFT", x + 214, y - 1)
+    e:SetAutoFocus(false)
+    e:SetJustifyH("RIGHT")
+    local function commit(self)
+      local n = tonumber((self:GetText() or ""):match("[%d%.]+"))
+      if n then set(n) end
+      self:SetText(tostring(get()))
+    end
+    e:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    e:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    e:SetScript("OnEditFocusLost", commit)
+    if help then tip(e, help) end
+    syncs[#syncs + 1] = function() if not e:HasFocus() then e:SetText(tostring(get())) end end
+  end
+  section(L, -292, "Auction resets")
+  numBox(L, -314, "Spend at most per session (gold)", function() return math.floor(RS().budget / 10000) end,
+    function(v) RS().budget = math.floor(v) * 10000 end, "Resets stop queueing buys once you've spent this much since you logged in.")
+  numBox(L, -338, "Skip resets making under (gold)", function() return RS().minProfit end,
+    function(v) RS().minProfit = v end, "Profit after the auction house cut, for the whole reset.")
+  numBox(L, -362, "Most units bought per item", function() return RS().maxQty end,
+    function(v) RS().maxQty = math.max(1, math.floor(v)) end)
+  section(R, -292, "Reset limits and posting")
+  numBox(R, -314, "Minimum margin (% of what you pay)", function() return RS().minMargin end,
+    function(v) RS().minMargin = v end, "15 means you must clear 15% more than you paid, after the cut.")
+  numBox(R, -338, "Never reset above (% of median)", function() return RS().capMult end,
+    function(v) RS().capMult = math.max(100, math.floor(v)) end,
+    "Stops automatic resets from chasing a few overpriced listings. 150 = 1.5x the usual price.")
+  local dl = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  dl:SetPoint("TOPLEFT", R + 8, -366)
+  dl:SetText("Post for")
+  local durBtns = {}
+  for i, h in ipairs({ "12h", "24h", "48h" }) do
+    local b = button(p, 44, 20, h, function() RS().duration = i; ns.Fun.Play("click"); SettingsChanged() end)
+    b:SetPoint("TOPLEFT", R + 70 + (i - 1) * 48, -362)
+    b.dur = i
+    durBtns[i] = b
+  end
+  check(R + 216, -362, "Gear", function() return RS().includeGear end, function(v) RS().includeGear = v end,
+    "Full scan also looks for resets on gear and other non-stackable items (less reliable: item levels differ).")
+  syncs[#syncs + 1] = function()
+    for _, b in ipairs(durBtns) do if b.dur == RS().duration then b:LockHighlight() else b:UnlockHighlight() end end
+  end
+
   local function sync() for _, fn in ipairs(syncs) do fn() end end
   settingsSyncs[#settingsSyncs + 1] = sync
   p:HookScript("OnShow", sync)
@@ -812,7 +953,7 @@ local function registerOptions()
     local open = button(panel, 160, 24, "Open Profit Hound", function()
       if not (f and f:IsShown()) then ns.ShowMain(nil) end
     end)
-    open:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -350)
+    open:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -70, -14)
     local category = Settings.RegisterCanvasLayoutCategory(panel, "Profit Hound")
     Settings.RegisterAddOnCategory(category)
   end)
@@ -1003,8 +1144,8 @@ local function build()
 
   -- Tabs
   local prev
-  for _, t in ipairs({ { "profit", "Profits", 112 }, { "flips", "Vendor Flips", 112 }, { "cd", "Cooldowns", 112 },
-                        { "quests", "Gold Quests", 112 }, { "settings", "Settings", 100 } }) do
+  for _, t in ipairs({ { "profit", "Profits", 100 }, { "flips", "Vendor Flips", 104 }, { "cd", "Cooldowns", 96 },
+                        { "quests", "Gold Quests", 104 }, { "resets", "Resets", 86 }, { "settings", "Settings", 86 } }) do
     local b = button(f, t[3], 24, t[2], function() ns.Fun.Play("click"); ns.ShowMain(t[1]) end)
     if prev then b:SetPoint("LEFT", prev, "RIGHT", 6, 0) else b:SetPoint("TOPLEFT", 16, TABS_Y) end
     b:SetFrameLevel(f:GetFrameLevel() + 4)
@@ -1038,6 +1179,64 @@ local function build()
     questChecks[q[1]] = cb
   end
 
+  -- Resets: list buttons and the watchlist "add item" boxes (same row as the other filters)
+  for i, t in ipairs({ { "queue", "Buy Queue" }, { "post", "To Post" }, { "watch", "Watchlist" }, { "rivals", "Rivals" } }) do
+    local b = button(f, 80, 20, t[2], function()
+      resetFilter = t[1]
+      offset = 0
+      sortKey, sortDesc = RESET_SORT[t[1]][1], RESET_SORT[t[1]][2]
+      ns.Fun.Play("click")
+      ns.Refresh()
+    end)
+    b:SetPoint("TOPLEFT", f, "TOPLEFT", 16 + (i - 1) * 84, FILTER_Y)
+    b:SetFrameLevel(f:GetFrameLevel() + 4)
+    b.key = t[1]
+    resetFilterButtons[i] = b
+  end
+  local function box(x, w, hint, tipText)
+    local e = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
+    e:SetSize(w, 20)
+    e:SetPoint("TOPLEFT", f, "TOPLEFT", x, FILTER_Y)
+    e:SetAutoFocus(false)
+    e:SetFrameLevel(f:GetFrameLevel() + 4)
+    local ph = e:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    ph:SetPoint("LEFT", 2, 0)
+    ph:SetText(hint)
+    local function upd() ph:SetShown(e:GetText() == "" and not e:HasFocus()) end
+    e:HookScript("OnTextChanged", upd)
+    e:HookScript("OnEditFocusGained", upd)
+    e:HookScript("OnEditFocusLost", upd)
+    e:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    e:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    e:HookScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_TOP")
+      GameTooltip:AddLine(tipText, 1, 1, 1, true)
+      GameTooltip:Show()
+    end)
+    e:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    resetWidgets[#resetWidgets + 1] = e
+    return e
+  end
+  local itemBox = box(358, 126, "Item (shift-click)", "Shift-click an item from your bags, chat or the auction house into this box, or type its item ID.")
+  local maxBox = box(492, 50, "Max", "Most you'll pay for one, in gold (12, 12.5 or 12g50s). Blank: no limit.")
+  local resetBox = box(550, 50, "Reset", "Price to repost at, in gold. Blank: automatic (1 silver under the next price wall).")
+  local addBtn = button(f, 48, 20, "Add", function()
+    local id = ns.ItemIDFromLink(itemBox:GetText()) or tonumber((itemBox:GetText() or ""):match("^%s*(%d+)%s*$"))
+    if not id then ns.Print("Shift-click an item into the Item box, or type its item ID."); return end
+    ns.Resets.AddWatch(id, ns.Resets.ParseGold(maxBox:GetText()), ns.Resets.ParseGold(resetBox:GetText()))
+    itemBox:SetText(""); maxBox:SetText(""); resetBox:SetText("")
+    itemBox:ClearFocus(); maxBox:ClearFocus(); resetBox:ClearFocus()
+    ns.Fun.Play("click")
+  end)
+  addBtn:SetPoint("TOPLEFT", f, "TOPLEFT", 606, FILTER_Y)
+  addBtn:SetFrameLevel(f:GetFrameLevel() + 4)
+  resetWidgets[#resetWidgets + 1] = addBtn
+  local function insertLink(text)
+    if type(text) == "string" and itemBox:HasFocus() and text:find("|Hitem:") then itemBox:SetText(text) end
+  end
+  if ChatFrameUtil and ChatFrameUtil.InsertLink then hooksecurefunc(ChatFrameUtil, "InsertLink", insertLink) end
+  if ChatEdit_InsertLink then hooksecurefunc("ChatEdit_InsertLink", insertLink) end
+
   -- Column headers on a thin gold-edged strip
   local hbar = f:CreateTexture(nil, "ARTWORK")
   hbar:SetPoint("TOPLEFT", 12, HEADER_Y + 2)
@@ -1064,7 +1263,7 @@ local function build()
       else
         sortKey = self.key
         local k = self.key
-        sortDesc = not (k == "name" or k == "char" or k == "prof" or k == "remain" or k == "buy" or k == "stockSort" or k == "where")
+        sortDesc = not (k == "name" or k == "char" or k == "prof" or k == "remain" or k == "buy" or k == "stockSort" or k == "where" or k == "order")
       end
       ns.Fun.Play("click")
       ns.Refresh()
@@ -1130,6 +1329,16 @@ local function build()
       if not d then return end
       if d.quest then
         if btn == "RightButton" then ns.Quests.GoTo(d.questRank, d.quest) else ns.Quests.Click(d.questRank, d.quest) end
+      elseif d.resetRow then
+        if d.link and IsModifiedClick("CHATLINK") then
+          ns.InsertChatLink(d.link)
+        elseif btn == "RightButton" then
+          if d.resetRow == "queue" then ns.Resets.Skip(d.entry)
+          elseif d.resetRow == "watch" then ns.Resets.RemoveWatch(d.itemID) end
+        elseif d.itemID then
+          ns.Fun.Play("click")
+          ns.Resets.ShowGraph(d.itemID)
+        end
       elseif d.link and IsModifiedClick("CHATLINK") then
         ns.InsertChatLink(d.link)
       end
@@ -1197,6 +1406,18 @@ local function build()
     questButtons[#questButtons + 1] = b
   end
 
+  -- Resets buttons, left of Full Scan. Buy Next and Post Next must be your own clicks.
+  local rFind = button(f, 100, 22, "Find Resets", function() ns.Fun.Play("click"); ns.Resets.FindResets() end)
+  rFind:SetPoint("RIGHT", scanFullBtn, "LEFT", -6, 0)
+  resetBuyBtn = button(f, 110, 22, "Buy Next", function() ns.Resets.BuyNext() end)
+  resetBuyBtn:SetPoint("RIGHT", rFind, "LEFT", -6, 0)
+  local rPost = button(f, 90, 22, "Post Next", function() ns.Resets.PostNext() end)
+  rPost:SetPoint("RIGHT", resetBuyBtn, "LEFT", -6, 0)
+  for _, b in ipairs({ rFind, resetBuyBtn, rPost }) do
+    b:SetFrameLevel(f:GetFrameLevel() + 4)
+    resetButtons[#resetButtons + 1] = b
+  end
+
   buildSettingsPage()
 
   -- Live countdowns (cooldowns / flips) and a new quip every 25 seconds.
@@ -1230,11 +1451,12 @@ function ns.ShowMain(which, besideAH)
     build()
   end
   -- Next to the auction house, show crafting or flips rather than quests or settings.
-  if besideAH and not which and view ~= "profit" and view ~= "flips" then which = "profit" end
+  if besideAH and not which and view ~= "profit" and view ~= "flips" and view ~= "resets" then which = "profit" end
   if which and which ~= view then
     view = which
     offset = 0
     if DEFAULT_SORT[view] then sortKey, sortDesc = DEFAULT_SORT[view][1], DEFAULT_SORT[view][2] end
+    if view == "resets" then sortKey, sortDesc = RESET_SORT[resetFilter][1], RESET_SORT[resetFilter][2] end
   end
   if COLS[view] then ns.db.lastView = view end
   local ahFrame = AuctionHouseFrame or AuctionFrame
@@ -1304,7 +1526,7 @@ local function createMinimapButton()
   mmButton:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:AddLine("Profit Hound")
-    GameTooltip:AddLine("Left-click: open (crafting profits, vendor flips, cooldowns, gold quests)", 1, 1, 1)
+    GameTooltip:AddLine("Left-click: open (crafting profits, vendor flips, cooldowns, gold quests, resets)", 1, 1, 1)
     GameTooltip:AddLine("Right-click: cooldown timers", 1, 1, 1)
     GameTooltip:AddLine("Drag to move. Settings tab can hide it.", 0.6, 0.6, 0.6)
     GameTooltip:Show()

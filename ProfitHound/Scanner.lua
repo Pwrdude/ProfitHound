@@ -61,6 +61,10 @@ local function finish(aborted)
     end
   end
   if n > 0 then ns.db.lastScan = now end
+  if state.mode == "full" and not aborted and ns.Resets then
+    local ok, err = pcall(ns.Resets.OnFullScan, state.raw)
+    if not ok then ns.ReportError("reset finder", err) end
+  end
   if aborted then
     ns.Print(string.format("Scan stopped early; saved prices for %d items.", n))
   else
@@ -86,6 +90,7 @@ end
 function S.StartFull()
   if not ns.ahOpen then ns.Print("Open the auction house first."); return end
   if state then ns.Print("A scan is already running."); return end
+  if ns.Resets and ns.Resets.IsScanning() then ns.Print("Wait for the reset check to finish."); return end
   if not (AH and AH.ReplicateItems) then ns.Print("This client has no full-scan API."); return end
   local wait = S.FullScanReadyIn()
   if wait > 0 then
@@ -93,7 +98,7 @@ function S.StartFull()
       ". Use Scan Recipes / Scan Flips meanwhile.")
     return
   end
-  state = { mode = "full", seen = {}, waiting = true, sentAt = GetTime() }
+  state = { mode = "full", seen = {}, raw = {}, waiting = true, sentAt = GetTime() }
   ns.db.lastFullScan = time()
   AH.ReplicateItems()
   ns.Print("Full scan started. The game may stutter for a few seconds while it downloads.")
@@ -133,6 +138,7 @@ end
 function S.StartTargeted(ids, what)
   if not ns.ahOpen then ns.Print("Open the auction house first."); return end
   if state then ns.Print("A scan is already running."); return end
+  if ns.Resets and ns.Resets.IsScanning() then ns.Print("Wait for the reset check to finish."); return end
   what = what or "items"
   if not ids or #ids == 0 then
     if what:find("recipe") then
@@ -232,8 +238,18 @@ local function step()
     for i = state.idx, last do
       -- name, texture, count, quality, usable, level, levelType, minBid, minIncrement,
       -- buyoutPrice, bidAmount, highBidder, bidderFullName, owner, ownerFullName, saleStatus, itemID, hasAllInfo
-      local _, _, count, _, _, _, _, _, _, buyout, _, _, _, _, _, _, itemID = AH.GetReplicateItemInfo(i)
-      if count and count > 0 and buyout and buyout > 0 then add(itemID, buyout / count, count) end
+      local _, _, count, _, _, _, _, _, _, buyout, _, _, _, owner, _, _, itemID = AH.GetReplicateItemInfo(i)
+      if count and count > 0 and buyout and buyout > 0 then
+        add(itemID, buyout / count, count)
+        if itemID then   -- the Resets tab also wants who is selling (price, qty, seller)
+          local r = state.raw[itemID]
+          if not r then r = {}; state.raw[itemID] = r end
+          local n = #r
+          r[n + 1] = buyout / count
+          r[n + 2] = count
+          r[n + 3] = owner or false
+        end
+      end
     end
     state.idx = last + 1
     ns.SetStatus(string.format("Full scan: reading %d / %d auctions", state.idx, state.total))
